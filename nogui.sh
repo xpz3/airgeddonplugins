@@ -525,7 +525,7 @@ function nogui_override_set_et_control_script() {
 				echo ""
 				echo "BSSID: ${bssid}"
 				echo "${et_misc_texts[${language},1]}: ${channel}"
-				echo "ESSID: ${essid}"
+				echo "ESSID: "$(quote_for_shell "${essid}")
 				echo ""
 				echo "---------------"
 				echo ""

@@ -10,7 +10,7 @@ plugin_author="xpz3"
 #Enable/Disable Plugin 1=Enabled, 0=Disabled
 plugin_enabled=1
 
-plugin_minimum_ag_affected_version="12.10"
+plugin_minimum_ag_affected_version="12.11"
 plugin_maximum_ag_affected_version=""
 
 plugin_distros_supported=("*")
@@ -465,7 +465,7 @@ function customportals_override_set_captive_portal_page() {
 		fi
 		echo -e "echo -e '\t\t\t\t<div class=\"title\">'"
 		echo -e "echo -e '\t\t\t\t\t<p>${et_misc_texts[${captive_portal_language},9]}</p>'"
-		echo -e "echo -e '\t\t\t\t\t<span class=\"bold\">${essid//[\`\']/}</span>'"
+		printf '%s %s\n' "printf '\t\t\t\t\t<span class=\"bold\">%s</span>\n'" "$(quote_for_shell "${essid}")"
 		echo -e "echo -e '\t\t\t\t</div>'"
 		echo -e "echo -e '\t\t\t\t<p>${et_misc_texts[${captive_portal_language},10]}</p>'"
 		echo -e "echo -e '\t\t\t\t<label>'"
