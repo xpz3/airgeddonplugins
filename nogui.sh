@@ -15,7 +15,7 @@ plugin_enabled=1
 ###### PLUGIN REQUIREMENTS ######
 
 #Set airgeddon versions to apply this plugin (leave blank to set no limits, minimum version recommended is 10.0 on which plugins feature was added)
-plugin_minimum_ag_affected_version="12.02"
+plugin_minimum_ag_affected_version="12.11"
 plugin_maximum_ag_affected_version=""
 
 #Set only one element in the array "*" to affect all distros, otherwise add them one by one with the name which airgeddon uses for that distro (examples "BlackArch", "Parrot", "Kali")
@@ -84,7 +84,7 @@ function nogui_override_manage_output() {
 
 	xterm_parameters="${1}"
 	tmux_command_line="${2}"
-	xterm_command_line="\"${2}\""
+	printf -v xterm_command_line "%q" "${2}"
 	window_name="${3}"
 	command_tail=" > /dev/null 2>&1 &"
 

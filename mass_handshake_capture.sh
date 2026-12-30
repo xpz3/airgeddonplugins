@@ -10,7 +10,7 @@ plugin_author="xpz3"
 #Enable/Disable Plugin 1=Enabled, 0=Disabled
 plugin_enabled=1
 
-plugin_minimum_ag_affected_version="12.01"
+plugin_minimum_ag_affected_version="12.11"
 plugin_maximum_ag_affected_version=""
 
 plugin_distros_supported=("*")
@@ -615,6 +615,10 @@ function mass_handshake_capture_grab_wpa_targets() {
 
 			exp_power=$(echo "${exp_power}" | awk '{gsub(/ /,""); print}')
 			exp_essid=${exp_essid:1:${exp_idlength}}
+			printf -v exp_essid "%b" "${exp_essid}"
+			exp_essid=${exp_essid//$'\n'/}
+			exp_essid=${exp_essid//$'\r'/}
+			exp_essid=${exp_essid//,/}
 
 			if [[ ${exp_channel} =~ ${valid_channels_24_and_5_ghz_regexp} ]]; then
 				exp_channel=$(echo "${exp_channel}" | awk '{gsub(/ /,""); print}')
@@ -632,40 +636,40 @@ function mass_handshake_capture_grab_wpa_targets() {
 				case ${cypher_filter} in
 					"WEP")
 						#Only WEP
-						echo -e "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
+						printf "%s\n" "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
 					;;
 					"WPA1")
 						#Only WPA including WPA/WPA2 in Mixed mode
 						#Not used yet in airgeddon
-						echo -e "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
+						printf "%s\n" "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
 					;;
 					"WPA2")
 						#Only WPA2 including WPA/WPA2 and WPA2/WPA3 in Mixed mode
 						#Not used yet in airgeddon
-						echo -e "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
+						printf "%s\n" "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
 					;;
 					"WPA3")
 						#Only WPA3 including WPA2/WPA3 in Mixed mode
 						#Not used yet in airgeddon
-						echo -e "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
+						printf "%s\n" "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
 					;;
 					"WPA")
 						#All, WPA, WPA2 and WPA3 including all Mixed modes
 						if [[ -n "${2}" ]] && [[ "${2}" = "enterprise" ]]; then
 							if [[ "${exp_auth}" =~ MGT ]] || [[ "${exp_auth}" =~ CMAC && ! "${exp_auth}" =~ PSK ]]; then
 								enterprise_network_counter=$((enterprise_network_counter + 1))
-								echo -e "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
+								printf "%s\n" "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
 							fi
 						else
 							[[ ${exp_auth} =~ ^[[:blank:]](SAE)$ ]] && pure_wpa3="${BASH_REMATCH[1]}"
 							if [ "${pure_wpa3}" != "SAE" ]; then
-								echo -e "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
+								printf "%s\n" "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
 							fi
 						fi
 					;;
 				esac
 			else
-				echo -e "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
+				printf "%s\n" "${exp_mac},${exp_channel},${exp_power},${exp_essid},${exp_enc},${exp_auth}" >> "${tmpdir}nws.txt"
 			fi
 		fi
 	done < "${tmpdir}nws.csv"
@@ -720,6 +724,15 @@ function mass_handshake_capture_read_targets() {
 
 	local i=0
 	while IFS=, read -r exp_mac exp_channel exp_power exp_essid exp_enc exp_auth; do
+		if [[ ! "${exp_channel}" =~ ^[[:digit:]]+$ ]]; then
+			continue
+		fi
+
+		if [ -z "${exp_power}" ]; then
+			exp_power=0
+		elif [[ ! "${exp_power}" =~ ^[[:digit:]]+$ ]]; then
+			continue
+		fi
 
 		i=$((i + 1))
 
@@ -741,10 +754,6 @@ function mass_handshake_capture_read_targets() {
 			sp2=" "
 		else
 			sp2=""
-		fi
-
-		if [ "${exp_power}" = "" ]; then
-			exp_power=0
 		fi
 
 		if [ "${exp_power}" -le 9 ]; then
